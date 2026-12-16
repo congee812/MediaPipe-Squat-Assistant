@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>深蹲训练助手</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23215bf4'/%3E%3Cpath d='M5 19 12 9H22L15 19zm9 8 7-10h10L24 27Z' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/frontend/style.css">
+  <script defer src="/frontend/app.js"></script>
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></symbol>
+    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m0 12 3-4m3-2 2-2"/></symbol>
+    <symbol id="angle" viewBox="0 0 24 24"><path d="M16 3 3 20h19m-8.5 0a10 10 0 0 0-4-8"/></symbol>
+    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+    <symbol id="guide" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
+    <symbol id="history" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7m8-10v6l4 2"/></symbol>
+  </svg>
+  <header>
+    <div class="wrap bar">
+      <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M5 19 12 9H22L15 19zm9 8 7-10h10L24 27Z" fill="#fff"/></svg>SquatLab</div>
+      <nav><a href="#training">训练台</a><a href="#records">训练记录</a></nav>
+      <span class="privacy"><svg viewBox="0 0 24 24"><path d="m12 2-8 3v7q0 6 8 10 8-4 8-10V5zM9 12l2 2 4-5"/></svg>视频仅在本机处理</span>
+    </div>
+  </header>
+  <main class="wrap" id="training">
+    <div class="heading">
+      <h1>深蹲训练</h1>
+      <button id="show-guide" class="plain"><svg><use href="#guide"/></svg>动作指南</button>
+    </div>
+    <div id="error" role="alert" hidden></div>
+    <section class="workspace" aria-label="训练台">
+      <div id="preview">
+        <div class="grid"></div>
+        <img id="stream" alt="实时姿态画面" hidden>
+        <div id="camera-bar">
+          <span id="camera-state">摄像头未开启</span>
+          <button class="plain" id="close-camera" hidden>关闭摄像头</button>
+        </div>
+        <div id="setup">
+          <div class="illustration"></div>
+          <button id="open-camera" disabled><svg><use href="#camera"/></svg><span>开启摄像头</span></button>
+          <p id="camera-tip">请侧身站立，确保髋、膝、踝同时入镜</p>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="split">
+          <h2>本次训练</h2>
+          <span id="phase" role="status">连接中</span>
+        </div>
+        <div class="total"><span class="label">深蹲次数</span><strong id="count">0</strong><span class="unit">次</span></div>
+        <div class="metrics">
+          <div><span class="label"><svg><use href="#clock"/></svg>有效用时</span><strong id="time">00:00</strong></div>
+          <div><span class="label"><svg><use href="#angle"/></svg>膝关节角度</span><strong id="angle-value">--</strong></div>
+        </div>
+        <p id="message" aria-live="polite">正在连接训练服务…</p>
+        <div class="controls">
+          <button id="action" disabled><svg><use href="#play"/></svg><span>开始训练</span></button>
+          <button id="stop" hidden><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>结束</button>
+        </div>
+      </div>
+    </section>
+    <section id="records">
+      <div class="split">
+        <h2>训练记录</h2>
+        <button class="plain" id="expand" hidden>查看全部</button>
+      </div>
+      <div class="past">
+        <p id="empty"><svg><use href="#history"/></svg><span>正在读取记录…</span></p>
+        <table hidden>
+          <thead><tr><th>训练日期</th><th>开始时间</th><th>有效用时</th><th>深蹲次数</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <dialog aria-labelledby="guide-title">
+    <div class="split"><h2 id="guide-title">动作指南</h2><button class="plain" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
+    <ol>
+      <li><b>侧身入镜</b>调整机位，让身体一侧的髋、膝、踝始终可见。黄色线段标出正在识别的腿。</li>
+      <li><b>站立后开始</b>点击「开始训练」，保持站立，等系统确认初始姿态再下蹲。</li>
+      <li><b>下蹲后重新站立</b>系统依次确认站立、下蹲、站立后计一次。暂停或关键点丢失后，请先重新站稳。</li>
+    </ol>
+    <p>当前识别阈值为站立 ≥ 160°、下蹲 ≤ 100°，每个阶段需连续 3 帧。角度仅用于识别，受机位和遮挡影响。</p>
+  </dialog>
+</body>
+</html>
