@@ -313,14 +313,19 @@ $("#fullscreen").onclick = async () => {
 document.addEventListener("keydown", event => {
   if ($("#guide-dialog").open || event.repeat) return;
   if (event.target.closest("input, textarea, select, [contenteditable]")) return;
-  if (!statusData || $("#action").disabled) return;
+  if (!statusData) return;
+  const mode = statusData.training_status;
+  const active = ["running", "paused"].includes(mode);
   const key = event.key.toLowerCase();
-  if (key === "s") {
+  if (key === "s" && !$("#action").disabled) {
     event.preventDefault();
-    control(commands[statusData.training_status][0]);
-  } else if (event.code === "Space" && ["running", "paused"].includes(statusData.training_status)) {
+    control(commands[mode][0]);
+  } else if (event.code === "Space" && active) {
     event.preventDefault();
-    control(statusData.training_status === "running" ? "pause" : "resume");
+    control(mode === "running" ? "pause" : "resume");
+  } else if (key === "e" && active) {
+    event.preventDefault();
+    control("stop");
   }
 });
 
