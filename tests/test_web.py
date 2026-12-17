@@ -77,8 +77,8 @@ class WebTests(unittest.TestCase):
             self.assertEqual(page.status_code, 200)
             html = page.get_data(as_text=True)
             for marker in ('id="stream"', 'id="count"', 'id="angle-ring"',
-                           'id="action"', 'id="record-body"', '/frontend/style.css',
-                           '/frontend/app.js'):
+                           'id="action"', 'id="record-body"', '允公允能 日新月异',
+                           '/frontend/style.css', '/frontend/app.js'):
                 self.assertIn(marker, html)
         finally:
             page.close()

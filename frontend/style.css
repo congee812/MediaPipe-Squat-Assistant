@@ -14,6 +14,7 @@
   --accent: #8d7cff;
   --warn: #ffc861;
   --danger: #ff6f7d;
+  --nankai: #9a7fd4;
   --shadow: 0 24px 70px rgba(0, 0, 0, .34);
   --radius-lg: 28px;
   --radius-md: 18px;
@@ -36,6 +37,7 @@ html[data-theme="light"] {
   --accent: #6d5ce0;
   --warn: #b77913;
   --danger: #d94d5e;
+  --nankai: #6c4ba0;
   --shadow: 0 24px 60px rgba(31, 58, 94, .12);
 }
 
@@ -500,7 +502,11 @@ td:last-child, th:last-child { text-align: right; font-weight: 700; }
 tbody tr { transition: background .15s; }
 tbody tr:hover { background: var(--surface-2); }
 
-.footer { display: flex; justify-content: space-between; gap: 16px; padding: 22px 0 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 0 34px; border-top: 1px solid var(--line); color: var(--muted); font-size: 11px; }
+.nankai-note { display: flex; align-items: center; gap: 10px; }
+.nankai-badge { width: 36px; height: 36px; color: var(--nankai); }
+.nankai-note b { display: block; color: var(--text); font-size: 12px; letter-spacing: .08em; }
+.nankai-note small { display: block; margin-top: 2px; color: var(--muted); font-size: 9px; letter-spacing: .09em; }
 
 /* Dialog + toast */
 dialog {
