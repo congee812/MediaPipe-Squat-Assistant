@@ -82,7 +82,8 @@ class WebTests(unittest.TestCase):
                 self.assertIn(marker, html)
         finally:
             page.close()
-        for asset in ("/frontend/style.css", "/frontend/app.js", "/frontend/pose.svg"):
+        for asset in ("/frontend/style.css", "/frontend/app.js",
+                      "/frontend/pose.svg", "/frontend/nankai-emblem.png"):
             response = self.client.get(asset)
             try:
                 self.assertEqual(response.status_code, 200, asset)
