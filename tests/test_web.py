@@ -71,6 +71,24 @@ class WebTests(unittest.TestCase):
         self.capture.assert_not_called()
         self.assertEqual(self.client.get("/api/history").get_json()["records"], [])
 
+    def test_frontend_page_and_assets_are_served(self):
+        page = self.client.get("/")
+        try:
+            self.assertEqual(page.status_code, 200)
+            html = page.get_data(as_text=True)
+            for marker in ('id="stream"', 'id="count"', 'id="angle-ring"',
+                           'id="action"', 'id="record-body"', '/frontend/style.css',
+                           '/frontend/app.js'):
+                self.assertIn(marker, html)
+        finally:
+            page.close()
+        for asset in ("/frontend/style.css", "/frontend/app.js", "/frontend/pose.svg"):
+            response = self.client.get(asset)
+            try:
+                self.assertEqual(response.status_code, 200, asset)
+            finally:
+                response.close()
+
     def test_failed_camera_can_be_reopened_and_closed(self):
         self.capture.return_value.isOpened.return_value = False
         with self.assertLogs("backend.video_stream", level="ERROR"):

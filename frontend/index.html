@@ -1,90 +1,219 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-theme="dark">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>深蹲训练助手</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%23215bf4'/%3E%3Cpath d='M5 19 12 9H22L15 19zm9 8 7-10h10L24 27Z' fill='%23fff'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#070d18">
+  <meta name="description" content="基于 MediaPipe 的本地深蹲姿态识别训练助手，实时计数、测角并保存训练记录。">
+  <title>SquatLab · 深蹲训练助手</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%2354e1c3'/%3E%3Cpath d='M6 20 13 10h9l-7 10zm9 7 7-10h9l-7 10z' fill='%23070d18'/%3E%3C/svg%3E">
   <link rel="stylesheet" href="/frontend/style.css">
   <script defer src="/frontend/app.js"></script>
 </head>
 <body>
   <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-    <symbol id="camera" viewBox="0 0 24 24"><rect x="2" y="5" width="14" height="14" rx="3"/><path d="m16 10 6-4v12l-6-4z"/></symbol>
-    <symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8"/><path d="M10 2h4m-2 4V2m0 12 3-4m3-2 2-2"/></symbol>
-    <symbol id="angle" viewBox="0 0 24 24"><path d="M16 3 3 20h19m-8.5 0a10 10 0 0 0-4-8"/></symbol>
-    <symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
-    <symbol id="guide" viewBox="0 0 24 24"><path d="M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5q-6-2-10 1v14"/></symbol>
-    <symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8z" fill="currentColor"/></symbol>
-    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="4"/></symbol>
-    <symbol id="history" viewBox="0 0 24 24"><path d="M3 5v5h5M3 10a9 9 0 1 1 1 7m8-10v6l4 2"/></symbol>
+    <symbol id="i-camera" viewBox="0 0 24 24"><path d="M3 7.5A2.5 2.5 0 0 1 5.5 5h2L9 3h6l1.5 2h2A2.5 2.5 0 0 1 21 7.5v9A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12" r="3.6"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5.3l3.3 2M9 2h6"/></symbol>
+    <symbol id="i-angle" viewBox="0 0 24 24"><path d="M4 19h16M5.5 19 16 5"/><path d="M8.2 19a6.7 6.7 0 0 0-2.7-5.4"/></symbol>
+    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6.5C9 4 5.5 4 2.5 5v14c3-1 6.5-1 9.5 1.5 3-2.5 6.5-2.5 9.5-1.5V5c-3-1-6.5-1-9.5 1.5Z"/><path d="M12 6.5v14"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="m7 4 12 8-12 8z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="5.5" y="5.5" width="13" height="13" rx="2.5" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 5v5h5"/><path d="M3.7 10a8.5 8.5 0 1 1 .4 6.2"/><path d="M12 7.5V12l3 2"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6.2"/><path d="M20 4v7h-7"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2-8 3v6.5c0 5 3.4 8.6 8 10.5 4.6-1.9 8-5.5 8-10.5V5z"/><path d="m9 12 2 2 4-4.5"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M19.1 4.9l-1.4 1.4M6.3 17.7l-1.4 1.4"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.4A8.5 8.5 0 0 1 9.6 4a8.5 8.5 0 1 0 10.4 10.4Z"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M8 21H3v-5M16 21h5v-5"/></symbol>
+    <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6z"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="5.5" width="19" height="13" rx="2.5"/><path d="M6 9h.01M9.5 9h.01M13 9h.01M16.5 9h.01M6 12.5h.01M9.5 12.5h.01M13 12.5h.01M16.5 12.5h.01M8 15.5h8"/></symbol>
   </svg>
-  <header>
+
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <header class="site-header">
     <div class="wrap bar">
-      <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="M5 19 12 9H22L15 19zm9 8 7-10h10L24 27Z" fill="#fff"/></svg>SquatLab</div>
-      <nav><a href="#training">训练台</a><a href="#records">训练记录</a></nav>
-      <span class="privacy"><svg viewBox="0 0 24 24"><path d="m12 2-8 3v7q0 6 8 10 8-4 8-10V5zM9 12l2 2 4-5"/></svg>视频仅在本机处理</span>
+      <a class="brand" href="#training" aria-label="返回训练台">
+        <span class="brand-mark"><svg viewBox="0 0 36 36" aria-hidden="true"><path d="M6 20 13 10h9l-7 10zm9 7 7-10h9l-7 10z"/></svg></span>
+        <span class="brand-copy"><b>SquatLab</b><small>AI 姿态训练台</small></span>
+      </a>
+      <nav aria-label="页面导航">
+        <a href="#training">训练台</a>
+        <a href="#records">训练记录</a>
+      </nav>
+      <div class="header-actions">
+        <span class="privacy"><svg><use href="#i-shield"/></svg>视频仅在本机处理</span>
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题">
+          <svg><use href="#i-sun"/></svg>
+        </button>
+      </div>
     </div>
   </header>
+
   <main class="wrap" id="training">
-    <div class="heading">
-      <h1>深蹲训练</h1>
-      <button id="show-guide" class="plain"><svg><use href="#guide"/></svg>动作指南</button>
-    </div>
-    <div id="error" role="alert" hidden></div>
-    <section class="workspace" aria-label="训练台">
-      <div id="preview">
-        <div class="grid"></div>
-        <img id="stream" alt="实时姿态画面" hidden>
-        <div id="camera-bar">
-          <span id="camera-state">摄像头未开启</span>
-          <button class="plain" id="close-camera" hidden>关闭摄像头</button>
-        </div>
-        <div id="setup">
-          <div class="illustration"></div>
-          <button id="open-camera" disabled><svg><use href="#camera"/></svg><span>开启摄像头</span></button>
-          <p id="camera-tip">请侧身站立，确保髋、膝、踝同时入镜</p>
-        </div>
+    <section class="intro">
+      <div>
+        <p class="eyebrow"><span></span> LOCAL POSE TRAINING</p>
+        <h1>让每一次深蹲<span>都有迹可循</span></h1>
+        <p class="lede">侧身对准摄像头，实时识别髋、膝、踝角度。系统确认“站立 → 下蹲 → 站立”后才计一次，避免晃动误判。</p>
       </div>
-      <div class="stats">
-        <div class="split">
-          <h2>本次训练</h2>
-          <span id="phase" role="status">连接中</span>
-        </div>
-        <div class="total"><span class="label">深蹲次数</span><strong id="count">0</strong><span class="unit">次</span></div>
-        <div class="metrics">
-          <div><span class="label"><svg><use href="#clock"/></svg>有效用时</span><strong id="time">00:00</strong></div>
-          <div><span class="label"><svg><use href="#angle"/></svg>膝关节角度</span><strong id="angle-value">--</strong></div>
-        </div>
-        <p id="message" aria-live="polite">正在连接训练服务…</p>
-        <div class="controls">
-          <button id="action" disabled><svg><use href="#play"/></svg><span>开始训练</span></button>
-          <button id="stop" hidden><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/></svg>结束</button>
-        </div>
-      </div>
+      <button class="guide-card" id="show-guide" type="button">
+        <span class="guide-icon"><svg><use href="#i-guide"/></svg></span>
+        <span><b>动作指南</b><small>30 秒学会正确使用</small></span>
+        <svg class="arrow"><use href="#i-check"/></svg>
+      </button>
     </section>
-    <section id="records">
-      <div class="split">
-        <h2>训练记录</h2>
-        <button class="plain" id="expand" hidden>查看全部</button>
+
+    <div id="error" class="error-banner" role="alert" hidden></div>
+
+    <section class="workspace" aria-label="训练台">
+      <div class="preview-card" id="preview">
+        <div class="preview-grid"></div>
+        <img id="stream" alt="实时姿态识别画面" hidden>
+
+        <div class="preview-top">
+          <div class="live-badge"><span></span><b id="camera-chip">检测中</b></div>
+          <button class="icon-button ghost" id="fullscreen" type="button" aria-label="全屏查看画面" title="全屏查看画面">
+            <svg><use href="#i-expand"/></svg>
+          </button>
+        </div>
+
+        <div class="preview-bottom">
+          <div class="angle-float">
+            <span>当前膝角</span>
+            <b id="preview-angle">--</b>
+          </div>
+          <div class="camera-actions">
+            <span id="camera-state">摄像头未开启</span>
+            <button class="chip-button" id="close-camera" type="button" hidden>关闭</button>
+          </div>
+        </div>
+
+        <div id="setup" class="setup">
+          <div class="setup-orbit" aria-hidden="true">
+            <div class="orbit-ring"></div>
+            <div class="illustration"></div>
+          </div>
+          <div class="setup-copy">
+            <h2>准备开始训练</h2>
+            <p id="camera-tip">请侧身站立，确保髋、膝、踝同时入镜</p>
+            <button id="open-camera" class="primary-button" type="button" disabled>
+              <svg><use href="#i-camera"/></svg><span>开启摄像头</span>
+            </button>
+          </div>
+        </div>
       </div>
-      <div class="past">
-        <p id="empty"><svg><use href="#history"/></svg><span>正在读取记录…</span></p>
+
+      <aside class="panel stats" aria-label="实时训练数据">
+        <div class="panel-head">
+          <div>
+            <p class="panel-kicker">SESSION</p>
+            <h2>本次训练</h2>
+          </div>
+          <span class="mode-chip" id="mode-chip" data-mode="idle" role="status">连接中</span>
+        </div>
+
+        <div class="count-block">
+          <div class="count-main">
+            <span class="count-label">深蹲次数</span>
+            <div class="count-line"><strong id="count">0</strong><span>次</span></div>
+          </div>
+          <div class="angle-gauge" id="angle-ring" style="--angle:0deg" aria-label="膝关节角度">
+            <div class="gauge-inner">
+              <svg><use href="#i-angle"/></svg>
+              <strong id="angle-value">--</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="metric-row">
+          <div class="metric">
+            <span class="metric-icon"><svg><use href="#i-clock"/></svg></span>
+            <span class="metric-label">有效用时</span>
+            <strong id="time">00:00</strong>
+          </div>
+          <div class="metric">
+            <span class="metric-icon accent"><svg><use href="#i-bolt"/></svg></span>
+            <span class="metric-label">识别状态</span>
+            <strong id="stage-name">等待识别</strong>
+          </div>
+        </div>
+
+        <div class="stage-track" aria-label="动作阶段">
+          <div class="step" data-stage="waiting"><i></i><span>站稳</span></div>
+          <div class="step" data-stage="standing"><i></i><span>下蹲</span></div>
+          <div class="step" data-stage="bottom"><i></i><span>起身</span></div>
+        </div>
+
+        <p class="hint" id="message" aria-live="polite">正在连接训练服务…</p>
+
+        <div class="controls">
+          <button id="action" class="primary-button wide" type="button" disabled>
+            <svg id="action-icon"><use href="#i-play"/></svg><span id="action-label">开始训练</span>
+          </button>
+          <button id="stop" class="danger-button" type="button" hidden>
+            <svg><use href="#i-stop"/></svg><span>结束</span>
+          </button>
+        </div>
+
+        <p class="shortcut"><svg><use href="#i-keyboard"/></svg><span>快捷键：<kbd>S</kbd> 开始 / 继续 · <kbd>空格</kbd> 暂停 / 继续</span></p>
+      </aside>
+    </section>
+
+    <section class="records" id="records">
+      <div class="section-head">
+        <div>
+          <p class="panel-kicker">HISTORY</p>
+          <h2>训练记录</h2>
+        </div>
+        <div class="section-actions">
+          <button class="text-button" id="refresh-records" type="button"><svg><use href="#i-refresh"/></svg>刷新</button>
+          <button class="text-button" id="expand" type="button" hidden>查看全部</button>
+        </div>
+      </div>
+
+      <div class="summary-grid">
+        <div class="summary"><span>累计训练</span><strong id="summary-sessions">0</strong><small>组</small></div>
+        <div class="summary"><span>累计深蹲</span><strong id="summary-count">0</strong><small>次</small></div>
+        <div class="summary"><span>累计用时</span><strong id="summary-time">00:00</strong><small></small></div>
+        <div class="summary"><span>平均每组</span><strong id="summary-avg">0</strong><small>次</small></div>
+        <div class="summary spark-summary"><span>近期趋势</span><div class="spark" id="spark"></div></div>
+      </div>
+
+      <div class="table-card">
+        <p id="empty"><svg><use href="#i-history"/></svg><span>正在读取记录…</span></p>
         <table hidden>
           <thead><tr><th>训练日期</th><th>开始时间</th><th>有效用时</th><th>深蹲次数</th></tr></thead>
-          <tbody></tbody>
+          <tbody id="record-body"></tbody>
         </table>
       </div>
     </section>
   </main>
-  <dialog aria-labelledby="guide-title">
-    <div class="split"><h2 id="guide-title">动作指南</h2><button class="plain" id="dismiss" aria-label="关闭"><svg><use href="#close"/></svg></button></div>
-    <ol>
-      <li><b>侧身入镜</b>调整机位，让身体一侧的髋、膝、踝始终可见。黄色线段标出正在识别的腿。</li>
-      <li><b>站立后开始</b>点击「开始训练」，保持站立，等系统确认初始姿态再下蹲。</li>
-      <li><b>下蹲后重新站立</b>系统依次确认站立、下蹲、站立后计一次。暂停或关键点丢失后，请先重新站稳。</li>
+
+  <footer class="footer wrap">
+    <span>SquatLab · MediaPipe Squat Assistant</span>
+    <span>本地训练，隐私优先</span>
+  </footer>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head">
+      <div>
+        <p class="panel-kicker">QUICK START</p>
+        <h2 id="guide-title">动作指南</h2>
+      </div>
+      <button class="icon-button" id="dismiss" type="button" aria-label="关闭"><svg><use href="#i-close"/></svg></button>
+    </div>
+    <ol class="guide-list">
+      <li><b><span>01</span>侧身入镜</b><p>调整机位，让身体一侧的髋、膝、踝始终可见。画面中彩色连线是正在识别的腿。</p></li>
+      <li><b><span>02</span>站稳后开始</b><p>点击“开始训练”，保持站立。状态栏显示“站立确认”后再下蹲。</p></li>
+      <li><b><span>03</span>下蹲再起身</b><p>系统依次确认站立、下蹲、站立后计一次。暂停或识别丢失后，请先重新站稳。</p></li>
     </ol>
-    <p>当前识别阈值为站立 ≥ 160°、下蹲 ≤ 100°，每个阶段需连续 3 帧。角度仅用于识别，受机位和遮挡影响。</p>
+    <div class="guide-note"><svg><use href="#i-angle"/></svg><p>识别阈值：站立 ≥ 160°、下蹲 ≤ 100°，每个阶段需连续 3 帧。角度仅作训练参考，受机位和遮挡影响。</p></div>
   </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>
